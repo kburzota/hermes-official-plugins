@@ -830,7 +830,9 @@ def _start_root_trace(task_key: str, *, task_id: str, session_id: str, platform:
     # A dispatcher-spawned kanban worker gets its board task / run id in its env, so its traces can
     # be joined back to the card without guessing from session names. Omitted outside kanban.
     kanban = {k: v for k, v in (("kanban_task_id", _env("HERMES_KANBAN_TASK")),
-                                ("kanban_run_id", _env("HERMES_KANBAN_RUN_ID"))) if v}
+                                ("kanban_run_id", _env("HERMES_KANBAN_RUN_ID")),
+                                # Maestro-launched runs carry a link back to their run page (maestro#788 A4).
+                                ("maestro_run_url", _env("MAESTRO_RUN_URL"))) if v}
     labels = _deployment_labels()
     metadata = {
         "source": "hermes", "task_id": task_id, "turn_id": turn_id, "api_request_id": api_request_id,
