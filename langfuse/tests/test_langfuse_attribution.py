@@ -143,6 +143,18 @@ def test_kanban_worker_trace_names_its_board_task_and_run(traced, monkeypatch):
     assert _identity(propagated[0]["metadata"]) == {"profile": "default", "kanban_task_id": "t_8f2c", "kanban_run_id": "42"}
 
 
+def test_maestro_run_url_is_copied_only_when_set(traced, monkeypatch):
+    """maestro#788 A4: a Maestro-launched run's trace links back to its run page; absent otherwise."""
+    mod, roots, propagated, _ = traced
+    monkeypatch.delenv("MAESTRO_RUN_URL", raising=False)
+    _open_turn(mod)
+    assert "maestro_run_url" not in roots[0]["metadata"]
+    monkeypatch.setenv("MAESTRO_RUN_URL", "https://maestro.example/runs/r_1")
+    _open_turn(mod, session="s2")
+    assert roots[1]["metadata"]["maestro_run_url"] == "https://maestro.example/runs/r_1"
+    assert propagated[-1]["metadata"]["maestro_run_url"] == "https://maestro.example/runs/r_1"
+
+
 # Platform / trigger / cron-job tags (hermes-agent#102755, #74930, #88502).
 
 def test_interactive_turn_is_tagged_with_platform_and_trigger(traced):
