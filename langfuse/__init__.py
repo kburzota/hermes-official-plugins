@@ -198,7 +198,12 @@ def _capture_mode() -> str:
     can flip modes. Invalid values warn once and fall back to the default (never
     capture more than the operator intended)."""
     global _warned_invalid_capture
-    value = _env("HERMES_LANGFUSE_CAPTURE").lower()
+    # Profile-scoped read: under a shared owner/multiplex process os.environ holds ANOTHER profile's
+    # policy. An unreadable scope fails closed to metadata (agent-kit#193).
+    try:
+        value = _secret("HERMES_LANGFUSE_CAPTURE").lower()
+    except Exception:
+        return "metadata"
     if not value or value in _CAPTURE_MODES:
         return value or _DEFAULT_CAPTURE_MODE
     if not _warned_invalid_capture:

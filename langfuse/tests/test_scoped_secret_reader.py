@@ -39,3 +39,20 @@ def test_scopeless_multiplex_read_fails_loud(monkeypatch, multiplex):
             _secret("LANGFUSE_SECRET_KEY")
     finally:
         secret_scope.reset_secret_scope(token)
+
+
+def test_capture_mode_follows_profile_scope_not_process_environ(monkeypatch, multiplex):
+    """agent-kit#193: a metadata profile served by a process whose environ says full must stay metadata."""
+    import langfuse_plugin
+
+    monkeypatch.setenv("HERMES_LANGFUSE_CAPTURE", "full")
+    token = secret_scope.set_secret_scope({"HERMES_LANGFUSE_CAPTURE": "metadata"})
+    try:
+        assert langfuse_plugin._capture_mode() == "metadata"
+    finally:
+        secret_scope.reset_secret_scope(token)
+    token = secret_scope.set_secret_scope(None)  # unreadable scope fails closed
+    try:
+        assert langfuse_plugin._capture_mode() == "metadata"
+    finally:
+        secret_scope.reset_secret_scope(token)
